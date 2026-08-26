@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قصر المشويات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#08090b;--gold:#d4af37;--gold-lg:#f3e5ab;--grad:linear-gradient(135deg,#bf953f,#fcf6ba,#b38728,#fbf5b7);--card:rgba(18,20,26,.85);--txt:#f8f9fa;--border:rgba(212,175,55,.3)}
+    *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--txt);font-family:'Cairo',sans-serif;min-height:100vh;overflow-x:hidden}
+    .bg-vid{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;overflow:hidden}
+    .bg-vid video{width:100%;height:100%;object-fit:cover;filter:brightness(.35) contrast(1.1)}
+    .bg-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.08),transparent 70%),linear-gradient(180deg,rgba(8,9,11,.7),rgba(8,9,11,.9));animation:glow 8s infinite alternate ease-in-out}
+    @keyframes glow{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.05)}}
+    #lid-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,#12141a,#08090b);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:3px solid var(--gold);animation:slideUp 1.5s forwards 1.2s}
+    .lid-handle{width:80px;height:15px;background:var(--grad);border-radius:10px;margin-bottom:25px;box-shadow:0 0 15px var(--gold)}
+    .lid-img{max-width:220px;max-height:220px;object-fit:contain;filter:drop-shadow(0 0 15px rgba(212,175,55,.6))}
+    @keyframes slideUp{to{transform:translateY(-100%);opacity:0;visibility:hidden;pointer-events:none}}
+    
+    header{position:fixed;top:0;width:100%;background:rgba(8,9,11,.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--border);padding:10px 25px;display:grid;grid-template-columns:50px 1fr 50px;align-items:center;z-index:1000}
+    .header-img{height:45px;max-width:140px;object-fit:contain;margin:0 auto;display:block}
+    .menu-toggle{font-size:26px;color:var(--gold);background:none;border:none;cursor:pointer;text-align:right}
+    
+    .sidebar{position:fixed;top:0;right:-300px;width:280px;height:100%;background:rgba(12,14,18,.95);backdrop-filter:blur(20px);border-left:1px solid var(--border);z-index:2000;transition:.4s;padding:30px 20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .sidebar.open{right:0}.close-btn{align-self:flex-end;font-size:24px;color:var(--gold);background:none;border:none;cursor:pointer}
+    .sidebar button{background:none;border:1px solid var(--border);color:var(--txt);padding:12px;font-size:15px;font-family:inherit;border-radius:8px;cursor:pointer;text-align:right}
+    .sidebar button:hover,.sidebar button.active{background:var(--grad);color:#000;font-weight:700}
+    .sidebar .waiter-btn{border-color:#17a2b8;color:#17a2b8}
+    .sidebar .waiter-btn:hover{background:#17a2b8;color:#fff}
+    .sidebar .delivery-btn{border-color:#ff9800;color:#ff9800}
+    .sidebar .delivery-btn:hover{background:#ff9800;color:#fff}
+    .sidebar .kitchen-btn{border-color:#28a745;color:#28a745}
+    .sidebar .kitchen-btn:hover{background:#28a745;color:#fff}
+    .sidebar .acc-btn{border-color:#25d366;color:#25d366}
+    .sidebar .acc-btn:hover{background:#25d366;color:#fff}
+    .sidebar .admin-btn{border-color:#ff4d4d;color:#ff4d4d;margin-top:5px;font-weight:700}
+    .sidebar .admin-btn:hover{background:#ff4d4d;color:#fff}
+    
+    .backdrop{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1500;display:none}
+    .backdrop.show{display:block}
+    .container{max-width:1200px;margin:90px auto 100px;padding:0 20px}
+    .search-box input{width:100%;padding:14px 20px;background:rgba(20,22,28,.85);border:1px solid var(--border);border-radius:30px;color:#fff;font:inherit;outline:none;margin-bottom:25px}
+    .hero{position:relative;border-radius:16px;padding:40px 20px;text-align:center;margin-bottom:30px;border:1px solid var(--border);overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:220px}
+    .hero-bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;filter:brightness(.4) contrast(1.1);z-index:1}
+    .hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(8,9,11,.5),rgba(8,9,11,.8));z-index:2}
+    .hero-logo{position:relative;z-index:3;max-width:260px;max-height:180px;width:100%;object-fit:contain;filter:drop-shadow(0 4px 15px rgba(212,175,55,.6))}
+    .cat-sec{margin-bottom:30px}.cat-title{font-size:24px;color:var(--gold-lg);margin:20px 0 15px;border-right:4px solid var(--gold);padding-right:12px;font-weight:700}
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:.3s}
+    .card:hover{transform:translateY(-5px);border-color:var(--gold)}
+    .card-img{width:100%;height:180px;object-fit:cover;border-bottom:1px solid var(--border)}
+    .card-body{padding:15px}.card-body h3{font-size:20px;color:#fff;margin-bottom:5px}.card-body p.desc{font-size:13px;color:#a0a5b5;margin-bottom:12px}
+    select,input[type="text"],input[type="tel"],input[type="number"],input[type="password"],textarea{width:100%;padding:10px;background:rgba(10,11,13,.9);border:1px solid var(--border);border-radius:8px;color:#fff;font:inherit;margin-bottom:10px}
+    .btn-add{background:var(--grad);color:#000;font-weight:700;border:none;padding:10px;border-radius:8px;cursor:pointer;width:100%}
+    .cart-btn{position:fixed;bottom:25px;left:25px;background:var(--grad);color:#000;border:none;border-radius:50px;padding:12px 25px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 25px rgba(212,175,55,.4);z-index:1200}
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:3000;display:none;justify-content:center;align-items:center;padding:20px}
+    .modal.active{display:flex}
+    .modal-content{background:#12141a;border:1px solid var(--border);border-radius:16px;padding:25px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto}
+    .tab-content{display:none}.tab-content.active{display:block}
+    .btn-wa{background:#25d366;color:#fff;font-weight:700;border:none;width:100%;padding:12px;border-radius:8px;margin-top:15px;cursor:pointer}
+    .btn-submit-kitchen{background:var(--grad);color:#000;font-weight:700;border:none;width:100%;padding:12px;border-radius:8px;margin-top:15px;cursor:pointer}
+    .btn-clear{background:#dc3545;color:#fff;border:none;width:100%;padding:8px;border-radius:8px;margin-top:8px;cursor:pointer}
+    
+    .kitchen-card{border-radius:10px;padding:15px;margin-bottom:15px;border:2px solid;transition:.3s}
+    .kitchen-card.pending{background:rgba(40,167,69,0.15);border-color:#28a745;color:#fff}
+    .kitchen-card.done{background:rgba(108,117,125,0.2);border-color:#6c757d;color:#aaa;opacity:0.7}
+    .setting-box{background:rgba(255,255,255,0.05);padding:15px;border-radius:8px;margin-top:15px;border:1px dashed var(--border)}
+
+    .toast-container{position:fixed;top:75px;left:20px;z-index:4000;display:flex;flex-direction:column;gap:10px;max-width:320px}
+    .toast-msg{background:#17a2b8;color:#fff;padding:15px 20px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.5);border-right:5px solid var(--gold);font-weight:700;animation:slideIn 0.4s ease-out}
+    @keyframes slideIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+    .tables-bar{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid var(--border)}
+    .table-chip{padding:8px 16px;background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:20px;color:#fff;cursor:pointer;white-space:nowrap;font-weight:700;font-size:14px}
+    .table-chip.active{background:var(--grad);color:#000;border-color:var(--gold)}
+    .table-chip.has-orders{border-color:#25d366;position:relative}
+    .table-chip.has-orders::after{content:'•';color:#25d366;position:absolute;top:-2px;left:5px;font-size:18px}
+
+    .receipt-paper {
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Cairo', 'Courier Prime', monospace;
+      padding: 20px 15px;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      font-size: 13px;
+      line-height: 1.4;
+      direction: rtl;
+    }
+    .receipt-paper * { color: #000 !important; }
+    .receipt-header { text-align: center; margin-bottom: 10px; }
+    .receipt-logo-img { max-width: 150px; height: auto; margin-bottom: 5px; }
+    .receipt-subtitle { font-size: 12px; font-weight: bold; margin-bottom: 5px; }
+    .receipt-stars { text-align: center; letter-spacing: 2px; font-size: 11px; margin: 4px 0; }
+    .receipt-info-row { display: flex; justify-content: space-between; font-size: 12px; direction: ltr; text-align: right; }
+    .receipt-divider { border-top: 1px dashed #000; margin: 8px 0; }
+    .receipt-divider-double { border-top: 2px double #000; margin: 8px 0; }
+    .receipt-table-title { text-align: center; font-size: 16px; font-weight: 900; margin: 5px 0; }
+    
+    .receipt-item-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; font-weight: bold; }
+    .receipt-item-name { text-align: right; flex: 1; padding-left: 5px; }
+    .receipt-item-price { text-align: left; font-family: 'Courier Prime', monospace; direction: ltr; min-width: 70px; }
+    
+    .receipt-total-block { margin-top: 10px; font-weight: bold; }
+    .receipt-summary-line { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .receipt-grand-total { background: #000; color: #fff !important; padding: 4px 8px; font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; margin-top: 6px; }
+    .receipt-grand-total * { color: #fff !important; }
+    .receipt-footer { text-align: center; margin-top: 15px; font-size: 11px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-invoice, #printable-invoice * { visibility: visible; }
+      #printable-invoice { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+      .modal-content button { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-vid"><video autoplay loop muted playsinline poster="as.jpg"><source src="WhatsApp Video.mp4" type="video/mp4"></video></div>
+  <div class="bg-overlay"></div>
+  <div id="lid-overlay"><div class="lid-handle"></div><img src="Untitled.png" class="lid-img" alt="logo"></div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <header>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <img src="Untitled.png" class="header-img" alt="logo">
+    <div></div>
+  </header>
+
+  <div class="sidebar" id="sidebar">
+    <button class="close-btn" onclick="toggleSidebar()">✕</button>
+    <button class="active" onclick="switchTab('view-menu',event)">المينيو المصور</button>
+    <button class="waiter-btn" onclick="openAuthModal('dine-in')">🔑 طلب داخل المطعم (الويتر)</button>
+    <button onclick="switchTab('takeaway',event)">طلب تيك أوي / دليفري</button>
+    <button class="delivery-btn" onclick="openAuthModal('delivery')">🛵 قسم الدليفري والتوصيل</button>
+    <button onclick="switchTab('feedback',event)">المقترحات والشكاوى</button>
+    
+    <button class="kitchen-btn" onclick="openAuthModal('kitchen')">👨‍🍳 شاشة المطبخ (Kitchen)</button>
+    <button class="acc-btn" onclick="openAuthModal('accounts')">💰 قسم الحسابات والتقرير</button>
+    <button class="admin-btn" onclick="openAuthModal('admin-settings')">🔒 ⚙️ إعدادات الإدارة</button>
+  </div>
+  <div class="backdrop" id="backdrop" onclick="toggleSidebar()"></div>
+
+  <div class="container">
+    <div class="search-box"><input type="text" id="searchInput" onkeyup="filterMenu()" placeholder="ابحث عن اسم صنف..."></div>
+
+    <div id="view-menu" class="tab-content active">
+      <div class="hero"><img src="as.jpg" class="hero-bg"><div class="hero-overlay"></div><img src="Untitled.png" class="hero-logo"></div>
+      <div id="view-cont"></div>
+    </div>
+
+    <div id="dine-in" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+        <h2 style="color:var(--gold)">خدمة الصالة (الويتر)</h2>
+        <button style="background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer" onclick="openPassChangeModal('waiter')">تغيير كلمه سر الويتر 🔑</button>
+      </div>
+
+      <p style="margin-bottom:8px;font-size:14px;color:#a0a5b5">اختر الطاولة للتنقل المباشر:</p>
+      <div class="tables-bar" id="tablesBar"></div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px">
+        <input type="number" id="dine-table" placeholder="رقم الطاولة *" style="flex:1;min-width:120px" onchange="selectTable(+this.value)">
+        <input type="text" id="dine-cust-name" placeholder="اسم العميل (اختياري)" style="flex:1;min-width:150px">
+        <input type="tel" id="dine-cust-phone" placeholder="رقم الهاتف (اختياري)" style="flex:1;min-width:150px">
+      </div>
+      <div id="dine-cont"></div>
+    </div>
+
+    <div id="takeaway" class="tab-content">
+      <h2 style="color:var(--gold);margin-bottom:15px">طلب تيك أوي / دليفري</h2>
+      <input type="text" id="cust-name" placeholder="الاسم *">
+      <input type="tel" id="cust-phone" placeholder="رقم الهاتف *">
+      <input type="text" id="cust-address" placeholder="العنوان بالتفصيل *">
+      <div id="tk-cont"></div>
+    </div>
+
+    <div id="delivery" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+        <h2 style="color:#ff9800">🛵 قسم الدليفري وإدارة التوصيل</h2>
+        <button style="background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer" onclick="openPassChangeModal('delivery')">تغيير كلمه سر الدليفري 🔑</button>
+      </div>
+      <div id="delivery-orders-list">لا توجد طلبات توصيل حالية.</div>
+    </div>
+
+    <div id="feedback" class="tab-content">
+      <h2 style="color:var(--gold);margin-bottom:15px">المقترحات والشكاوى</h2>
+      <input type="text" id="fb-name" placeholder="الاسم (اختياري)">
+      <input type="tel" id="fb-phone" placeholder="رقم الهاتف">
+      <select id="fb-type"><option value="مقترح">مقترح</option><option value="شكوى">شكوى</option></select>
+      <textarea id="fb-message" rows="4" placeholder="اكتب ملاحظاتك..."></textarea>
+      <button class="btn-wa" onclick="sendFeedback()">إرسال الرسالة عبر الواتساب</button>
+    </div>
+
+    <div id="kitchen" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+        <h2 style="color:#28a745">👨‍🍳 شاشة المطبخ</h2>
+        <button style="background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer" onclick="openPassChangeModal('kitchen')">تغيير كلمه سر المطبخ 🔑</button>
+      </div>
+      <div id="kitchen-orders-list">لا توجد طلبات جارية حالياً.</div>
+    </div>
+
+    <div id="accounts" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+        <h2 style="color:#25d366">💰 قسم الحسابات والتقارير المالية</h2>
+        <button style="background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer" onclick="openPassChangeModal('accounts')">تغيير كلمه سر الحسابات 🔑</button>
+      </div>
+      
+      <div class="setting-box">
+        <h3>إجمالي مبيعات اليوم</h3>
+        <h1 style="color:var(--gold);margin:10px 0" id="acc-total-sales">0 &nbsp;ج.م</h1>
+        <p id="acc-orders-count">إجمالي الطلبات: 0</p>
+      </div>
+
+      <h3 style="margin:20px 0 10px;color:var(--gold)">سجل الفواتير والطلبات المتاحة للطباعة والمعاينة</h3>
+      <div id="accounts-orders-list">لا توجد فواتير مسجلة حتى الآن.</div>
+    </div>
+
+    <div id="admin-settings" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+        <h2 style="color:#ff4d4d">🔒 ⚙️ إعدادات الإدارة والتحكم الكامل</h2>
+        <button style="background:none;border:1px solid var(--gold);color:var(--gold);padding:5px 10px;border-radius:5px;cursor:pointer" onclick="openPassChangeModal('admin')">تغيير كلمة سر الإدارة 🔑</button>
+      </div>
+
+      <div class="setting-box">
+        <h3 style="color:var(--gold);margin-bottom:10px">🧹 إدارة وتطوير بيانات النظام</h3>
+        <p style="font-size:13px;color:#aaa;margin-bottom:15px">تحكم في مسح البيانات والتسجيلات اليومية مباشرة دون الحاجة لأكواد خارجية.</p>
+
+        <button style="background:#dc3545;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-bottom:10px" onclick="clearAllOrdersData()">🗑️ مسح جميع الفواتير والطلبات اليومية</button>
+        <button style="background:#ff9800;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-bottom:10px" onclick="resetAllPasswords()">🔑 استعادة كلمات المرور الافتراضية</button>
+        <button style="background:#6c757d;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer" onclick="clearEverythingData()">💣 مسح كلي وشامل للنظام (Reset All Data)</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="cart-btn" onclick="openAccountModal()">📋 الطلبات الحالية (<span id="cart-count">0</span>)</button>
+
+  <div class="modal" id="invoiceModal">
+    <div class="modal-content" style="background:transparent;border:none;padding:0;">
+      <div id="printable-invoice"></div>
+      <div style="margin-top:15px;display:flex;gap:10px">
+        <button class="btn-add" onclick="window.print()">🖨️ طباعة الفاتورة الحرارية</button>
+        <button style="background:#dc3545;color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;width:100%" onclick="closeInvoiceModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="passModal">
+    <div class="modal-content">
+      <h3 style="color:var(--gold);margin-bottom:15px" id="passModalTitle">تسجيل الدخول</h3>
+      <input type="password" id="adminPass" placeholder="أدخل كلمة السر">
+      <button class="btn-add" onclick="verifyPassword()">دخول</button>
+      <button style="background:none;border:1px solid var(--border);color:#fff;width:100%;padding:10px;margin-top:8px;border-radius:8px;cursor:pointer" onclick="closePassModal()">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="modal" id="changePassModal">
+    <div class="modal-content">
+      <h3 style="color:var(--gold);margin-bottom:15px">تغيير كلمة المرور</h3>
+      <input type="password" id="oldPass" placeholder="كلمة المرور القديمة">
+      <input type="password" id="newPass" placeholder="كلمة المرور الجديدة">
+      <button class="btn-add" onclick="saveNewPassword()">حفظ كلمة المرور</button>
+      <button style="background:none;border:1px solid var(--border);color:#fff;width:100%;padding:10px;margin-top:8px;border-radius:8px;cursor:pointer" onclick="closeChangePassModal()">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="modal" id="accountModal">
+    <div class="modal-content">
+      <h3 style="color:var(--gold);margin-bottom:15px" id="modalOrderTitle">الطلبات الحالية</h3>
+      <div id="cart-items">لا توجد طلبات.</div>
+      
+      <div id="pricing-summary" style="margin-top:15px;border-top:1px solid var(--border);padding-top:10px">
+        <div><strong>المجموع:</strong> <span id="subtotal">0</span> &nbsp;ج.م</div>
+        <div id="vat-row" style="display:none"><strong>الضريبة (14%):</strong> <span id="vat">0</span> &nbsp;ج.م</div>
+        <div style="font-size:18px;color:var(--gold);margin-top:5px"><strong>الإجمالي:</strong> <span id="total">0</span> &nbsp;ج.م</div>
+      </div>
+
+      <div id="action-buttons"></div>
+      <button class="btn-clear" onclick="clearCart()">تفريغ القائمة</button>
+      <button style="background:none;border:1px solid var(--border);color:#fff;width:100%;padding:10px;margin-top:8px;border-radius:8px;cursor:pointer" onclick="closeAccountModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const WA = "201000000000";
+    let mode = 'dine', cart = [];
+    let allOrders = JSON.parse(localStorage.getItem('qasr_all_orders')) || [];
+    let currentAuthTarget = '';
+    let currentActiveTable = 1;
+    let activeTabHistory = ['view-menu'];
+
+    function saveOrdersToStorage() {
+      localStorage.setItem('qasr_all_orders', JSON.stringify(allOrders));
+    }
+
+    let passwords = {
+      waiter: localStorage.getItem('pass_waiter') || "1111",
+      kitchen: localStorage.getItem('pass_kitchen') || "1234",
+      accounts: localStorage.getItem('pass_accounts') || "5678",
+      delivery: localStorage.getItem('pass_delivery') || "3333",
+      admin: localStorage.getItem('pass_admin') || "9999"
+    };
+
+    const cats=[
+      {category:"مشويات القصر",items:[
+        {id:1,name:"كباب وكفتة ضاني",desc:"لحم ضاني مشوي على الفحم",img:"1.jpeg",prices:{"ربع":320,"تلت":410,"نص":640}},
+        {id:2,name:"كفتة ضاني",desc:"كفتة ضاني بلدي",img:"2.jpg",prices:{"ربع":290,"تلت":380,"نص":580}},
+        {id:3,name:"كفتة کندوز",desc:"كفتة كندوز بلدي",img:"3.jpg",prices:{"ربع":250,"تلت":330,"نص":500}},
+        {id:4,name:"طرب ضاني",desc:"طرب ضاني مشوي",img:"4.jpg",prices:{"ربع":300,"تلت":410,"نص":600}},
+        {id:5,name:"كباب ضاني",desc:"كباب ضاني طازج",img:"5.jpg",prices:{"ربع":350,"تلت":445,"نص":700}},
+        {id:6,name:"ريش ضاني",desc:"ريش ضاني مشوية ممتازة",img:"6.jpeg",prices:{"تلت":540,"نص":800}},
+        {id:7,name:"بيت كلاوي",desc:"بيت كلاوي بلدي مشوي",img:"7.jpeg",prices:{"ربع":380,"تلت":570,"نص":780}},
+        {id:8,name:"فلتو ضاني",desc:"فلتو ضاني مشوي",img:"8.jpeg",prices:{"ربع":365,"تلت":580,"نص":730}},
+        {id:9,name:"استيك",desc:"قطع استيك مشوي",img:"9.jpeg",prices:{"ربع":335,"تلت":450,"نص":700}},
+        {id:10,name:"فلتو كندوز",desc:"فلتو كندوز بلدي",img:"10.jpeg",prices:{"ربع":310,"تلت":410,"نص":620}},
+        {id:11,name:"نص فرخة مشوية",desc:"نصف دجاجة مشوية على الفحم",img:"11.jpeg",prices:{"وجبة":245}},
+        {id:12,name:"حواوشي ضاني",desc:"حواوشي ضاني بلدي",img:"12.jpeg",prices:{"رغيف":185}},
+        {id:13,name:"حواوشي كندوز",desc:"حواوشي كندوز بلدي",img:"13.jpeg",prices:{"رغيف":160}},
+        {id:14,name:"سجق مشوي",desc:"سجق بلدي مشوي",img:"14.jpeg",prices:{"ربع":240,"تلت":310,"نص":480}},
+        {id:15,name:"شيش طاووق",desc:"قطع دجاج مخلية متبلة",img:"15.jpeg",prices:{"ربع":195,"تلت":260,"نص":390}},
+        {id:16,name:"موزة مشوي",desc:"تقدم مع أرز بسمتي بالمكسرات",img:"16.jpeg",prices:{"طلب":490}},
+        {id:17,name:"ضلع مشوي",desc:"يقدم مع أرز مسقي بشوربة بهاريز",img:"17.jpeg",prices:{"طلب":395}},
+        {id:18,name:"صينية مشامي صاحب القصر",desc:"1/2 كفتة - 1/2 كباب ضاني - 1/2 طرب - 1/2 سجق - 1/2 شيش - 1/2 ممبار",img:"18.jpeg",prices:{"صينية":2310}},
+        {id:19,name:"صينية مشامي ملوك القصر",desc:"1ك كفتة کندوز - 1ك كباب - 1/2 سجق - 1/2 ريش - 1ك شيش - 1/2 طرب - 1ك ممبار",img:"19.jpeg",prices:{"صينية":3960}},
+        {id:20,name:"وجبة ميكس جريل",desc:"2 كفتة - 2 كباب - 3 شيش طاووق - أرز بسمتي - بطاطس",img:"20.jpeg",prices:{"وجبة":480}},
+        {id:21,name:"وجبة رويال ميكس جريل",desc:"2 كفتة - 2 كباب - 2 طاووق - 2 بيت كلاوي - 3 أصابع سجق - أرز بسمتي + بطاطس",img:"21.jpeg",prices:{"وجبة":655}}
+      ]},
+      {category:"محاشي القصر",items:[
+        {id:22,name:"ورق عنب",desc:"ورق عنب بلدي محشي بالخلطة",img:"22.jpeg",prices:{"طلب":90}},
+        {id:23,name:"محشي كرنب",desc:"محشي كرنب خلطة القصر",img:"23.jpeg",prices:{"طلب":90}},
+        {id:24,name:"محشي فلفل وباذنجان",desc:"تشكيلة محشي فلفل وباذنجان",img:"24.jpeg",prices:{"طلب":120}},
+        {id:25,name:"ممبار",desc:"ممبار بلدي محشي بالخلطة",img:"25.jpeg",prices:{"طلب":85}},
+        {id:26,name:"سرفيس محاشي",desc:"تشكيلة ممبار - ورق عنب - كرنب",img:"26.jpeg",prices:{"سرفيس":220}}
+      ]},
+      {category:"حمام وبط",items:[
+        {id:27,name:"فرد حمام",desc:"فرد حمام بلدي محشي",img:"as.jpg",prices:{"فردة":200}},
+        {id:28,name:"حمام قشطة",desc:"حمام بلدي محمر بالقشطة",img:"as.jpg",prices:{"فردة":235}},
+        {id:29,name:"نص بط ساده",desc:"نصف بطة محمرة",img:"as.jpg",prices:{"وجبة":380}},
+        {id:30,name:"نص بط ورق عنب",desc:"نصف بطة محشية ورق عنب",img:"as.jpg",prices:{"وجبة":480}},
+        {id:31,name:"نص بط أرز أبيض وملوخية",desc:"نصف بطة مع أرز أبيض وملوخية",img:"as.jpg",prices:{"وجبة":450}}
+      ]},
+      {category:"الجريل",items:[
+        {id:32,name:"ورقه لحمة",desc:"ورقة لحم متبلة على الجريل",img:"as.jpg",prices:{"طلب":200}},
+        {id:33,name:"ورقه سجق",desc:"ورقة سجق بلدي بالجريل",img:"as.jpg",prices:{"طلب":235}},
+        {id:34,name:"كبده بلدي",desc:"كبدة بلدي مشوية على الجريل",img:"as.jpg",prices:{"طلب":300}}
+      ]},
+      {category:"فرن القصر",items:[
+        {id:35,name:"رقاق بلحمة",desc:"رقاق باللحم المفروم",img:"as.jpg",prices:{"طلب":190}},
+        {id:36,name:"معمر بالقشطة البلدي",desc:"أرز معمر باللبن والقشطة البلدي",img:"as.jpg",prices:{"طاجن":155}},
+        {id:37,name:"رقاق بالقشطة",desc:"رقاق محمر بالقشطة",img:"as.jpg",prices:{"طلب":225}}
+      ]},
+      {category:"محمر بالسمنة البلدي",items:[
+        {id:38,name:"كبده بتلو",desc:"كبدة بتلو محمرة بالسمن البلدي",img:"as.jpg",prices:{"طلب":360}},
+        {id:39,name:"سجق محمر",desc:"سجق محمر بالسمن البلدي",img:"as.jpg",prices:{"طلب":240}},
+        {id:40,name:"مخاصي",desc:"مخاصي محمرة بالسمن البلدي",img:"as.jpg",prices:{"طلب":235}}
+      ]},
+      {category:"وليمة القصر",items:[
+        {id:41,name:"ورقه عنب بالكوارع",desc:"طاجن ورق عنب بالكوارع المخلية",img:"as.jpg",prices:{"طاجن":455}},
+        {id:42,name:"ورق عنب بالكوارع والنخاع",desc:"طاجن ورق عنب بالكوارع والنخاع",img:"as.jpg",prices:{"طاجن":520}},
+        {id:43,name:"لوحة ضاني ورقه عنب",desc:"لوحة ضاني مع ورق عنب",img:"as.jpg",prices:{"طلب":530}},
+        {id:44,name:"لوحة ضاني بطاطس",desc:"لوحة ضاني مع صينية بطاطس",img:"as.jpg",prices:{"طلب":460}},
+        {id:45,name:"موزة ضاني ورقه عنب",desc:"موزة ضاني مع ورق عنب",img:"as.jpg",prices:{"طلب":530}},
+        {id:46,name:"موزة ضاني بطاطس",desc:"موزة ضاني مع بطاطس",img:"as.jpg",prices:{"طلب":520}},
+        {id:47,name:"قبره ضاني",desc:"تقدم مع أرز بسمتي بالمكسرات",img:"as.jpg",prices:{"طلب":610}},
+        {id:48,name:"رقبة ضاني بطاطس",desc:"رقبة ضاني مع بطاطس",img:"as.jpg",prices:{"طلب":580}},
+        {id:49,name:"رقبة ضاني ورقه عنب",desc:"رقبة ضاني مع ورق عنب",img:"as.jpg",prices:{"طلب":600}}
+      ]},
+      {category:"الطواجن",items:[
+        {id:50,name:"عكاوي بالبصل",desc:"طاجن عكاوي بالبصل المكرمل",img:"as.jpg",prices:{"طاجن":355}},
+        {id:51,name:"لحمة بالبصل",desc:"طاجن لحم بلدي بالبصل",img:"as.jpg",prices:{"طاجن":290}},
+        {id:52,name:"بامية باللحمة",desc:"طاجن بامية باللحم البلدي",img:"as.jpg",prices:{"طاجن":280}},
+        {id:53,name:"بطاطس لحم",desc:"طاجن بطاطس باللحم البلدي",img:"as.jpg",prices:{"طاجن":280}},
+        {id:54,name:"ضلع ضاني بالبصل",desc:"يقدم مع أرز شعرية",img:"as.jpg",prices:{"طاجن":395}},
+        {id:55,name:"طاجن صاحب القصر",desc:"عكاوي - نخاع - مخاصي - كوارع",img:"as.jpg",prices:{"طاجن":580}},
+        {id:56,name:"طاجن ورقه عنب لحم",desc:"طاجن ورق عنب باللحم البلدي",img:"as.jpg",prices:{"طاجن":320}},
+        {id:57,name:"طاجن حمام القصر",desc:"طاجن حمام محشي بالخلطة",img:"as.jpg",prices:{"طاجن":195}},
+        {id:58,name:"مكرونة بشاميل",desc:"مكرونة بشاميل باللحم المفروم",img:"as.jpg",prices:{"طاجن":160}}
+      ]},
+      {category:"أرز وفتة",items:[
+        {id:59,name:"أرز أبيض",desc:"أرز أبيض بلدي بالسمن",img:"as.jpg",prices:{"طبق":60}},
+        {id:60,name:"أرز شعرية",desc:"أرز بشعرية بلدي",img:"as.jpg",prices:{"طبق":60}},
+        {id:61,name:"أرز بسمتي مكسرات",desc:"مكسرات - زبيب - لوز",img:"as.jpg",prices:{"طبق":90}},
+        {id:62,name:"فتة سادة",desc:"فتة بالخل والثوم",img:"as.jpg",prices:{"طبق":90}},
+        {id:63,name:"فتة لحمة",desc:"فتة باللحم البلدي",img:"as.jpg",prices:{"طبق":285}},
+        {id:64,name:"فتة لوحة ضاني",desc:"فتة بقطع اللوحة الضاني",img:"as.jpg",prices:{"طبق":455}},
+        {id:65,name:"فتة موزة ضاني",desc:"فتة بالموزة الضاني",img:"as.jpg",prices:{"طبق":490}},
+        {id:66,name:"فتة كوارع",desc:"فتة بالكوارع المخلية",img:"as.jpg",prices:{"طبق":455}},
+        {id:67,name:"فتة رقبة ضاني",desc:"فتة بالرقبة الضاني",img:"as.jpg",prices:{"طبق":580}},
+        {id:68,name:"فتة كوارع بالنخاع",desc:"فتة كوارع بالنخاع الغني",img:"as.jpg",prices:{"طبق":520}}
+      ]},
+      {category:"شوربة",items:[
+        {id:69,name:"شوربة لسان",desc:"شوربة لسان عصفور",img:"as.jpg",prices:{"طبق":60}},
+        {id:70,name:"شوربة كوارع ساده",desc:"شوربة كوارع دسمة",img:"as.jpg",prices:{"طبق":35}},
+        {id:71,name:"شوربة كوارع مخلية",desc:"شوربة كوارع مخلية طازجة",img:"as.jpg",prices:{"طبق":185}},
+        {id:72,name:"شوربة حمام",desc:"شوربة حمام غنية",img:"as.jpg",prices:{"طبق":75}}
+      ]},
+      {category:"السلطات",items:[
+        {id:73,name:"سلطة بلدي",desc:"سلطة خضراء طازجة",img:"as.jpg",prices:{"طبق":40}},
+        {id:74,name:"سلطة دقوس",desc:"سلطة دقوس حارة",img:"as.jpg",prices:{"طبق":40}},
+        {id:75,name:"طحينة",desc:"طحينة بيضاء بلدي",img:"as.jpg",prices:{"طبق":45}},
+        {id:76,name:"طماطم متبلة",desc:"طماطم متبلة بالثوم والكمون",img:"as.jpg",prices:{"طبق":30}},
+        {id:77,name:"ترشي",desc:"مخلل مشكل بلدي",img:"as.jpg",prices:{"طبق":25}},
+        {id:78,name:"جرجير",desc:"جرجير طازج",img:"as.jpg",prices:{"طبق":20}},
+        {id:79,name:"باذنجان مخلل",desc:"باذنجان مخلل بالتتبيلة",img:"as.jpg",prices:{"طبق":30}},
+        {id:80,name:"بابا غنوج",desc:"باذنجان مشوي بالطحينة",img:"as.jpg",prices:{"طبق":35}}
+      ]},
+      {category:"مقبلات",items:[
+        {id:81,name:"سمبوسك لحم",desc:"4 قطع سمبوسك باللحم",img:"as.jpg",prices:{"4 ق":145}},
+        {id:82,name:"سمبوسك جبنة",desc:"4 قطع سمبوسك بالجبن",img:"as.jpg",prices:{"4 ق":125}},
+        {id:83,name:"ملوخية",desc:"طاجن ملوخية بلدي",img:"as.jpg",prices:{"طاجن":85}},
+        {id:84,name:"بطاطس محمره بيتي",desc:"بطاطس محمرة بيتي",img:"as.jpg",prices:{"طبق":70}},
+        {id:85,name:"وجبة الأطفال",desc:"أرز أبيض - ملوخية - شيش",img:"as.jpg",prices:{"وجبة":265}}
+      ]}
+    ];
+
+    window.addEventListener('load', () => {
+      history.replaceState({ tab: 'view-menu' }, '');
+    });
+
+    window.addEventListener('popstate', (e) => {
+      const activeModal = document.querySelector('.modal.active');
+      if (activeModal) {
+        activeModal.classList.remove('active');
+        return;
+      }
+
+      if (document.getElementById('sidebar').classList.contains('open')) {
+        toggleSidebar();
+        return;
+      }
+
+      if (e.state && e.state.tab) {
+        showTabDirectly(e.state.tab);
+      } else if (activeTabHistory.length > 1) {
+        activeTabHistory.pop();
+        const prevTab = activeTabHistory[activeTabHistory.length - 1];
+        showTabDirectly(prevTab);
+      }
+    });
+
+    function toggleSidebar(){
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('backdrop').classList.toggle('show');
+    }
+    
+    function showTabDirectly(t) {
+      document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.sidebar button').forEach(x=>x.classList.remove('active'));
+      const targetTab = document.getElementById(t);
+      if(targetTab) targetTab.classList.add('active');
+      if(t==='dine-in') { mode='dine'; renderTablesBar(); }
+      if(t==='takeaway') mode='tk';
+    }
+
+    function switchTab(t, e, pushState = true){
+      showTabDirectly(t);
+      if (pushState) {
+        history.pushState({ tab: t }, '');
+        activeTabHistory.push(t);
+      }
+      if(e && e.target) e.target.classList.add('active');
+      if(document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+    }
+
+    function openModalWithHistory(modalId) {
+      document.getElementById(modalId).classList.add('active');
+      history.pushState({ modal: modalId }, '');
+    }
+
+    function openAuthModal(target){
+      currentAuthTarget = target;
+      let titles = {
+        'dine-in': 'تسجيل دخول الويتر (الصالة)',
+        'kitchen': 'تسجيل دخول المطبخ',
+        'accounts': 'تسجيل دخول الحسابات',
+        'delivery': 'تسجيل دخول قسم الدليفري',
+        'admin-settings': 'تسجيل دخول لوحة الإدارة 🔒'
+      };
+      document.getElementById('passModalTitle').innerText = titles[target] || 'تسجيل الدخول';
+      document.getElementById('adminPass').value = '';
+      openModalWithHistory('passModal');
+    }
+
+    function closePassModal(){ document.getElementById('passModal').classList.remove('active'); }
+
+    function verifyPassword(){
+      const entered = document.getElementById('adminPass').value;
+      let key = currentAuthTarget === 'dine-in' ? 'waiter' : (currentAuthTarget === 'admin-settings' ? 'admin' : currentAuthTarget);
+      
+      if(entered === passwords[key]){
+        closePassModal();
+        switchTab(currentAuthTarget);
+        if(currentAuthTarget === 'kitchen') renderKitchen();
+        if(currentAuthTarget === 'accounts') renderAccounts();
+        if(currentAuthTarget === 'delivery') renderDelivery();
+      } else {
+        alert('كلمة المرور غير صحيحة!');
+      }
+    }
+
+    function openPassChangeModal(target){
+      currentAuthTarget = target;
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      openModalWithHistory('changePassModal');
+    }
+
+    function closeChangePassModal(){ document.getElementById('changePassModal').classList.remove('active'); }
+
+    function saveNewPassword(){
+      const oldP = document.getElementById('oldPass').value;
+      const newP = document.getElementById('newPass').value;
+
+      if(oldP !== passwords[currentAuthTarget]){
+        return alert('كلمة المرور القديمة غير صحيحة!');
+      }
+      if(!newP) return alert('يرجى كتابة كلمة المرور الجديدة');
+
+      passwords[currentAuthTarget] = newP;
+      localStorage.setItem(`pass_${currentAuthTarget}`, newP);
+      closeChangePassModal();
+      alert('تم تحديث كلمة المرور بنجاح!');
+    }
+
+    function clearAllOrdersData(){
+      if(confirm('هل أنت تأكد من مسح جميع سجلات الطلبات والفواتير؟')){
+        localStorage.removeItem('qasr_all_orders');
+        allOrders = [];
+        alert('تم مسح جميع البيانات والفواتير اليومية بنجاح!');
+        location.reload();
+      }
+    }
+
+    function resetAllPasswords(){
+      if(confirm('هل تريد استعادة جميع كلمات المرور الافتراضية؟ (الويتر: 1111 | المطبخ: 1234 | الحسابات: 5678 | الدليفري: 3333 | الإدارة: 9999)')){
+        localStorage.removeItem('pass_waiter');
+        localStorage.removeItem('pass_kitchen');
+        localStorage.removeItem('pass_accounts');
+        localStorage.removeItem('pass_delivery');
+        localStorage.removeItem('pass_admin');
+        alert('تم إعادة كلمات المرور للافتراضية بنجاح!');
+        location.reload();
+      }
+    }
+
+    function clearEverythingData(){
+      if(confirm('⚠️ تحذير: هذا الخيار سيمسح كل بيانات التطبيق تماماً ويستعيد الوضع الأصلي للنظام. هل أنت متاكد؟')){
+        localStorage.clear();
+        alert('تم مسح جميع بيانات التطبيق بالنظام بالكامل!');
+        location.reload();
+      }
+    }
+
+    function showWaiterNotification(msg){
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-msg';
+      toast.innerText = msg;
+      container.appendChild(toast);
+      setTimeout(()=>{
+        toast.remove();
+      }, 7000);
+    }
+
+    function renderTablesBar(){
+      const bar = document.getElementById('tablesBar');
+      let html = '';
+      for(let i=1; i<=15; i++){
+        let hasUnpaid = allOrders.some(o => o.type === 'صالة' && +o.table === i && !o.isPaid);
+        let activeClass = i === currentActiveTable ? 'active' : '';
+        let orderClass = hasUnpaid ? 'has-orders' : '';
+        html += `<div class="table-chip ${activeClass} ${orderClass}" onclick="selectTable(${i})">طاولة ${i}</div>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function selectTable(num){
+      currentActiveTable = num;
+      document.getElementById('dine-table').value = num;
+      renderTablesBar();
+    }
+
+    function render(){
+      let v='',d='',t='';
+      cats.forEach(c=>{
+        v+=`<div class="cat-sec"><div class="cat-title">${c.category}</div><div class="menu-grid">`;
+        d+=`<div class="cat-sec"><div class="cat-title">${c.category}</div><div class="menu-grid">`;
+        t+=`<div class="cat-sec"><div class="cat-title">${c.category}</div><div class="menu-grid">`;
+        c.items.forEach(i=>{
+          let pr=Object.entries(i.prices).map(([k,val])=>`${k}: ${val} &nbsp;ج.م`).join(' | ');
+          v+=`<div class="card search-item" data-name="${i.name}"><img src="${i.img}" class="card-img"><div class="card-body"><h3>${i.name}</h3><p class="desc">${i.desc}</p><p style="color:var(--gold);font-weight:700">${pr}</p></div></div>`;
+          d+=card(i,'dine');t+=card(i,'tk');
+        });
+        v+='</div></div>';d+='</div></div>';t+='</div></div>';
+      });
+      document.getElementById('view-cont').innerHTML=v;
+      document.getElementById('dine-cont').innerHTML=d;
+      document.getElementById('tk-cont').innerHTML=t;
+    }
+
+    function card(i,m){
+      let opts=Object.entries(i.prices).map(([k,v])=>`<option value="${k}:${v}">${k} - ${v} &nbsp;ج.م</option>`).join('');
+      return `<div class="card search-item" data-name="${i.name}"><img src="${i.img}" class="card-img"><div class="card-body"><h3>${i.name}</h3><p class="desc">${i.desc}</p><select id="${m}-s-${i.id}">${opts}</select><input type="text" id="${m}-n-${i.id}" placeholder="ملاحظة"><button class="btn-add" onclick="add(${i.id},'${m}')">إضافة للطلب</button></div></div>`;
+    }
+
+    function add(id,m){
+      let item;cats.forEach(c=>c.items.forEach(x=>{if(x.id===id)item=x;}));
+      let [s,p]=document.getElementById(`${m}-s-${id}`).value.split(':');
+      let n=document.getElementById(`${m}-n-${id}`).value;
+      cart.push({name:item.name,size:s,price:+p,note:n});
+      document.getElementById('cart-count').innerText=cart.length;
+      document.getElementById(`${m}-n-${id}`).value='';
+    }
+
+    function openAccountModal(){
+      let box=document.getElementById('cart-items'),sub=0;
+      let pricing = document.getElementById('pricing-summary');
+      let btns = document.getElementById('action-buttons');
+      let title = document.getElementById('modalOrderTitle');
+
+      if(!cart.length){
+        box.innerHTML='لا توجد طلبات أضيفت بعد.';
+        document.getElementById('subtotal').innerText='0';
+        document.getElementById('total').innerText='0';
+        document.getElementById('vat-row').style.display='none';
+      } else {
+        box.innerHTML=cart.map((i,x)=>{
+          sub+=i.price;
+          return `<div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px dashed #333;padding-bottom:5px">
+            <div>${i.name} (${i.size}) ${i.note?`<br><small style="color:#a0a5b5">[${i.note}]</small>`:''}</div>
+            <div>${mode==='dine' ? '' : i.price + ' &nbsp;ج.م'} <small style="color:#ff4d4d;cursor:pointer" onclick="del(${x})">حذف</small></div>
+          </div>`;
+        }).join('');
+
+        document.getElementById('subtotal').innerText=sub.toFixed(2);
+        if(mode==='dine'){
+          let v=sub*.14;
+          document.getElementById('vat').innerText=v.toFixed(2);
+          document.getElementById('vat-row').style.display='block';
+          document.getElementById('total').innerText=(sub+v).toFixed(2);
+        } else {
+          document.getElementById('vat-row').style.display='none';
+          document.getElementById('total').innerText=sub.toFixed(2);
+        }
+      }
+
+      if(mode==='dine'){
+        title.innerText = `طلبات طاولة (${document.getElementById('dine-table').value || currentActiveTable})`;
+        pricing.style.display = 'none';
+        btns.innerHTML = `<button class="btn-submit-kitchen" onclick="submitCurrentOrder()">إرسال الطلب للمطبخ والحسابات مباشرة 👨‍🍳</button>`;
+      } else {
+        title.innerText = 'طلب تيك أوي / دليفري';
+        pricing.style.display = 'block';
+        btns.innerHTML = `<button class="btn-submit-kitchen" onclick="submitCurrentOrder()">تأكيد وإرسال الطلب للمطبخ والدليفري 🛵</button>`;
+      }
+
+      openModalWithHistory('accountModal');
+    }
+
+    function del(x){cart.splice(x,1);document.getElementById('cart-count').innerText=cart.length;openAccountModal();}
+    function clearCart(){cart=[];document.getElementById('cart-count').innerText='0';openAccountModal();}
+    function closeAccountModal(){document.getElementById('accountModal').classList.remove('active');}
+
+    function filterMenu(){
+      let q=document.getElementById('searchInput').value.toLowerCase().trim();
+      document.querySelectorAll('.cat-sec').forEach(sec=>{
+        let vis=0;sec.querySelectorAll('.search-item').forEach(e=>{
+          if(e.getAttribute('data-name').toLowerCase().includes(q)){e.style.display='flex';vis++;}else e.style.display='none';
+        });
+        sec.style.display=vis?'block':'none';
+      });
+    }
+
+    function submitCurrentOrder(){
+      if(!cart.length) return alert('السلة فارغة');
+      
+      let dineTable = document.getElementById('dine-table').value || currentActiveTable;
+      let dineName = document.getElementById('dine-cust-name').value;
+      let dinePhone = document.getElementById('dine-cust-phone').value;
+
+      let tkName = document.getElementById('cust-name').value;
+      let tkPhone = document.getElementById('cust-phone').value;
+      let tkAddress = document.getElementById('cust-address').value;
+
+      if(mode==='dine' && !dineTable) return alert('اكتب أو اختر رقم الطاولة أولاً');
+      if(mode==='tk' && (!tkName || !tkPhone || !tkAddress)) return alert('أكمل بيانات التوصيل أولاً (الاسم، الهاتف، العنوان)');
+
+      let sub = cart.reduce((acc, curr) => acc + curr.price, 0);
+      let vat = sub * 0.14;
+      let tot = mode === 'dine' ? sub + vat : sub;
+
+      if(mode === 'dine'){
+        let existingOrder = allOrders.find(o => o.type === 'صالة' && +o.table === +dineTable && !o.isPaid);
+
+        if(existingOrder){
+          existingOrder.items.push(...cart);
+          existingOrder.subtotal += sub;
+          existingOrder.vat += vat;
+          existingOrder.total += tot;
+          existingOrder.status = 'pending';
+          if(dineName) existingOrder.custName = dineName;
+          if(dinePhone) existingOrder.custPhone = dinePhone;
+          alert(`تم إضافة الطلبات الجديدة بنجاح إلى فاتورة طاولة (${dineTable}) القائمة!`);
+        } else {
+          let orderDetails = {
+            id: Math.floor(10000 + Math.random() * 90000),
+            type: 'صالة',
+            table: dineTable,
+            custName: dineName || 'عميل صالة',
+            custPhone: dinePhone || 'غير محدد',
+            address: '',
+            items: [...cart],
+            subtotal: sub,
+            vat: vat,
+            total: tot,
+            date: new Date().toLocaleDateString('en-GB'),
+            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+            status: 'pending',
+            isPaid: false,
+            deliveryStatus: 'N/A',
+            cashier: 'علاء موفر'
+          };
+          allOrders.push(orderDetails);
+          alert(`تم تحويل طلب طاولة (${dineTable}) مباشرة للمطبخ والحسابات بنجاح!🏼‍🍳`);
+        }
+      } else {
+        let orderDetails = {
+          id: Math.floor(10000 + Math.random() * 90000),
+          type: 'دليفري',
+          table: '',
+          custName: tkName,
+          custPhone: tkPhone,
+          address: tkAddress,
+          items: [...cart],
+          subtotal: sub,
+          vat: 0,
+          total: tot,
+          date: new Date().toLocaleDateString('en-GB'),
+          time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+          status: 'pending',
+          isPaid: false,
+          deliveryStatus: 'جاري التحضير',
+          cashier: 'علاء موفر'
+        };
+        allOrders.push(orderDetails);
+        alert('تم تسجيل الطلب وإرساله مباشرة للمطبخ وقسم الدليفري والحسابات!');
+      }
+
+      saveOrdersToStorage();
+      clearCart();
+      closeAccountModal();
+      
+      if(mode==='dine'){
+        document.getElementById('dine-cust-name').value = '';
+        document.getElementById('dine-cust-phone').value = '';
+        renderTablesBar();
+      } else {
+        document.getElementById('cust-name').value = '';
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-address').value = '';
+      }
+    }
+
+    function renderKitchen(){
+      const container = document.getElementById('kitchen-orders-list');
+      if(!allOrders.length){
+        container.innerHTML = "لا توجد طلبات جارية حالياً.";
+        return;
+      }
+      container.innerHTML = allOrders.map((ord) => `
+        <div class="kitchen-card ${ord.status}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <strong>طلب #${ord.id} (${ord.type})</strong>
+            <small style="font-weight:bold">⏰ ${ord.time}</small>
+          </div>
+          ${ord.table ? `<div style="color:var(--gold);font-weight:bold;font-size:16px">📍 رقم الطاولة: ${ord.table}</div>` : ''}
+          <div><strong>العميل:</strong> ${ord.custName} | <strong>الهاتف:</strong> ${ord.custPhone}</div>
+          ${ord.address ? `<div><strong>العنوان:</strong> ${ord.address}</div>` : ''}
+          <hr style="border-color:rgba(255,255,255,0.2);margin:8px 0">
+          <div style="font-size:15px;line-height:1.6">
+            ${ord.items.map(i => `<div>• <strong>${i.name}</strong> (${i.size}) ${i.note ? `<small style="color:yellow">[${i.note}]</small>` : ''}</div>`).join('')}
+          </div>
+          <button style="margin-top:12px;background:var(--grad);border:none;padding:8px 15px;border-radius:6px;font-weight:bold;cursor:pointer;width:100%;color:#000" onclick="toggleOrderStatus(${ord.id})">
+            تغيير الحالة: ${ord.status === 'pending' ? '🟢 قيد التجهيز (ضغط للتحويل لـ جهزت)' : '⚪ جهزت (ضغط لإعادة التجهيز)'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleOrderStatus(id){
+      let ord = allOrders.find(x=>x.id === id);
+      if(ord){
+        ord.status = ord.status === 'pending' ? 'done' : 'pending';
+        if(ord.status === 'done' && ord.type === 'صالة'){
+          showWaiterNotification(`🔔 تم تجهيز اوردر الطاولة رقم (${ord.table})`);
+        }
+        saveOrdersToStorage();
+        renderKitchen();
+        renderTablesBar();
+      }
+    }
+
+    function renderDelivery(){
+      const container = document.getElementById('delivery-orders-list');
+      const deliveryOrders = allOrders.filter(o => o.type === 'دليفري');
+      
+      if(!deliveryOrders.length){
+        container.innerHTML = "لا توجد طلبات توصيل حتى الآن.";
+        return;
+      }
+
+      container.innerHTML = deliveryOrders.map(ord => `
+        <div style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <strong style="color:#ff9800">طلب دليفري #${ord.id}</strong>
+            <small style="color:#aaa">⏰ ${ord.time} - ${ord.date}</small>
+          </div>
+          <div style="font-size:15px;margin-bottom:5px">👤 <strong>اسم العميل:</strong> ${ord.custName}</div>
+          <div style="font-size:15px;margin-bottom:5px">📞 <strong>رقم الهاتف:</strong> <a href="tel:${ord.custPhone}" style="color:var(--gold);text-decoration:none">${ord.custPhone}</a></div>
+          <div style="font-size:15px;margin-bottom:8px">📍 <strong>العنوان:</strong> ${ord.address}</div>
+          <div style="font-size:16px;color:#25d366;font-weight:bold;margin-bottom:8px">💰 الحساب المطلوب: ${ord.total.toFixed(2)} &nbsp;ج.م ${ord.isPaid ? '(تم التحصيل ✅)' : '(غير مدفوع ⏳)'}</div>
+          <hr style="border-color:rgba(255,255,255,0.1);margin:8px 0">
+          <div style="font-size:14px;margin-bottom:10px">
+            <strong>محتويات الطلب:</strong><br>
+            ${ord.items.map(i => `- ${i.name} (${i.size}) ${i.note ? `[${i.note}]` : ''}`).join('<br>')}
+          </div>
+          <button style="background:${ord.isPaid ? '#6c757d' : '#25d366'};color:#fff;border:none;padding:10px;border-radius:6px;font-weight:bold;cursor:pointer;width:100%" onclick="markDeliveryPaid(${ord.id})">
+            ${ord.isPaid ? '✅ تم توصيل الطلب وتحصيل المبلغ' : '🛵 تأكيد التحصيل والتوصيل'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function markDeliveryPaid(id){
+      let ord = allOrders.find(x => x.id === id);
+      if(ord){
+        ord.isPaid = true;
+        ord.deliveryStatus = 'تم التوصيل';
+        saveOrdersToStorage();
+        renderDelivery();
+        renderAccounts();
+        alert(`تم تحديث حالة طلب الدليفري #${ord.id} وتسجيل الحساب بالكامل!`);
+      }
+    }
+
+    function renderAccounts(){
+      const totalSales = allOrders.reduce((sum, ord) => sum + (ord.isPaid ? ord.total : 0), 0);
+      document.getElementById('acc-total-sales').innerHTML = totalSales.toFixed(2) + ' &nbsp;ج.م';
+      document.getElementById('acc-orders-count').innerText = 'إجمالي الطلبات: ' + allOrders.length;
+
+      const container = document.getElementById('accounts-orders-list');
+      if(!allOrders.length){
+        container.innerHTML = "لا توجد فواتير مسجلة حتى الآن.";
+        return;
+      }
+
+      container.innerHTML = allOrders.map(ord => `
+        <div style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>فاتورة #${ord.id} - ${ord.type} ${ord.table ? `(طاولة ${ord.table})` : ''}</strong>
+            ${ord.isPaid ? '<span style="color:#25d366;font-size:12px;margin-right:8px">[تم الدفع ✅]</span>' : '<span style="color:#ff4d4d;font-size:12px;margin-right:8px">[قيد الانتظار ⏳]</span>'}<br>
+            <small style="color:#aaa">التاريخ: ${ord.date} ${ord.time} | العميل: ${ord.custName}</small>
+            <div style="color:var(--gold);font-weight:bold;margin-top:3px">${ord.total.toFixed(2)} &nbsp;ج.م</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${(!ord.isPaid) ? `<button style="background:#25d366;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer" onclick="markAsPaid(${ord.id})">💳 تم الدفع</button>` : ''}
+            <button style="background:var(--grad);color:#000;border:none;padding:8px 15px;border-radius:6px;font-weight:bold;cursor:pointer" onclick="previewInvoice(${ord.id})">🧾 عرض وتوليد الفاتورة</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function markAsPaid(orderId){
+      let ord = allOrders.find(x => x.id === orderId);
+      if(ord){
+        ord.isPaid = true;
+        saveOrdersToStorage();
+        renderAccounts();
+        renderTablesBar();
+        alert(`تم إغلاق الفاتورة بنجاح.`);
+      }
+    }
+
+    function previewInvoice(orderId){
+      const ord = allOrders.find(x => x.id === orderId);
+      if(!ord) return;
+
+      let itemMap = {};
+      ord.items.forEach(i => {
+        let key = `${i.name} (${i.size})`;
+        if(!itemMap[key]){
+          itemMap[key] = { count: 0, totalPrice: 0, unitPrice: i.price };
+        }
+        itemMap[key].count += 1;
+        itemMap[key].totalPrice += i.price;
+      });
+
+      let itemsHTML = '';
+      for(let key in itemMap){
+        let item = itemMap[key];
+        itemsHTML += `
+          <div class="receipt-item-row">
+            <span class="receipt-item-price">${item.totalPrice.toFixed(2)}</span>
+            <span class="receipt-item-name">${item.count} ${key}</span>
+          </div>
+        `;
+      }
+
+      let invoiceHTML = `
+        <div class="receipt-paper">
+          <div class="receipt-header">
+            <img src="Untitled.png" class="receipt-logo-img" alt="قصر المشويات" onerror="this.style.display='none'">
+            <h2 style="font-size:22px;font-weight:900;margin-bottom:2px">قصر المشويات</h2>
+            <div class="receipt-subtitle">مشويات تجمع الذكريات</div>
+          </div>
+
+          <div class="receipt-stars">******************************************</div>
+
+          <div class="receipt-info-row">
+            <span>Order:${ord.id}</span>
+            <span>${ord.time}</span>
+            <span>${ord.date}</span>
+          </div>
+          <div class="receipt-info-row">
+            <span>Cust:${ord.table || 'Delivery'}</span>
+            <span>Cashier: ${ord.cashier}</span>
+          </div>
+
+          <div class="receipt-divider-double"></div>
+          
+          <div class="receipt-table-title">*** Table Service ***<br>${ord.table ? 'Table ' + ord.table : 'Delivery'}</div>
+
+          <div class="receipt-divider"></div>
+
+          <div style="margin: 10px 0;">
+            ${itemsHTML}
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-total-block">
+            <div class="receipt-summary-line">
+              <span>${ord.subtotal.toFixed(2)}</span>
+              <span>:مجموع</span>
+            </div>
+            ${ord.vat > 0 ? `
+            <div class="receipt-summary-line">
+              <span>${ord.vat.toFixed(2)}</span>
+              <span>VAT 14%:</span>
+            </div>
+            ` : ''}
+            
+            <div class="receipt-grand-total">
+              <span>${ord.total.toFixed(2)}</span>
+              <span>:الاجمالي</span>
+            </div>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-footer">
+            <div>س/ ت 15081</div>
+            <div>ب/ ت 091-300-684</div>
+            <div>حماية المستهلك : 19588</div>
+            <div style="font-weight:bold;margin-top:6px;font-size:12px">Thank you for Visiting</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('printable-invoice').innerHTML = invoiceHTML;
+      openModalWithHistory('invoiceModal');
+    }
+
+    function closeInvoiceModal(){
+      document.getElementById('invoiceModal').classList.remove('active');
+    }
+
+    function sendFeedback(){
+      let n=document.getElementById('fb-name').value||'عميل',p=document.getElementById('fb-phone').value||'غير محدد',t=document.getElementById('fb-type').value,m=document.getElementById('fb-message').value;
+      if(!m)return alert('اكتب الرسالة');
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`*رسالة (${t})*\n*الاسم:* ${n}\n*الهاتف:* ${p}\n\n${m}`)}`,'_blank');
+    }
+
+    render();
+  </script>
+</body>
+</html>
